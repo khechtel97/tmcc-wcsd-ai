@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TMCC + WCSD AI Partnership</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', 'Segoe UI', sans-serif; background: #fff; }
+  button { font-family: inherit; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {
+  useState
+} = React;
+const C = {
+  green: "#AAB300",
+  greenLight: "#AAB30010",
+  greenBorder: "#AAB30035",
+  black: "#1a1a1a",
+  white: "#FFFFFF",
+  yellow: "#FCDC41",
+  orange: "#CF7600",
+  red: "#892035",
+  purple: "#231A43",
+  teal: "#004B41",
+  wcsdBlue: "#2B5797",
+  gray50: "#fafafa",
+  gray100: "#f5f5f5",
+  gray200: "#e5e5e5",
+  gray300: "#d4d4d4",
+  gray500: "#737373",
+  gray600: "#525252",
+  gray700: "#404040"
+};
+
+// ─── VENN DATA ───
+const VI = [{
+  id: "s1",
+  zone: "students",
+  label: "Ethics",
+  detail: "AI ethics in curriculum",
+  full: "Integrate responsible AI use as a learning outcome across programs.",
+  ex: "Ana Douglass's ENG 101 integrates AI with critical thinking."
+}, {
+  id: "s2",
+  zone: "students",
+  label: "Careers",
+  detail: "Career-relevant AI exposure",
+  full: "Students need hands-on experience with AI tools relevant to their chosen fields.",
+  ex: "Allied health documentation, business market analysis."
+}, {
+  id: "s3",
+  zone: "students",
+  label: "Credentials",
+  detail: "AI microcredentials",
+  full: "Stackable credentials validating AI competency, expanding from internal PD to student-facing certificates.",
+  ex: "Non-credit badging pathway in development, similar to ACUE model."
+}, {
+  id: "f1",
+  zone: "faculty",
+  label: "Assignments",
+  detail: "AI assignment design",
+  full: "Platforms helping faculty create AI-enhanced assignments without technical expertise.",
+  ex: "Boodle Box for chatbots. Canvas AI for rubrics."
+}, {
+  id: "f2",
+  zone: "faculty",
+  label: "Integrity",
+  detail: "Academic integrity guidance",
+  full: "Frameworks for how AI intersects with academic honesty in coursework.",
+  ex: "TurnItIn AI analysis. Faculty-developed AI use policies."
+}, {
+  id: "f3",
+  zone: "faculty",
+  label: "Peer examples",
+  detail: "Faculty learning from faculty",
+  full: "Concrete examples of successful AI integration build confidence and spark ideas.",
+  ex: "Ana Douglass's presentation reached Stanford. PackBack discussions."
+}, {
+  id: "a1",
+  zone: "admin",
+  label: "Automation",
+  detail: "Process automation",
+  full: "Automating repetitive administrative workflows to free staff for higher-value work.",
+  ex: "Automated enrollment reporting, budget automation, annual data collection."
+}, {
+  id: "a2",
+  zone: "admin",
+  label: "Dashboards",
+  detail: "Data analytics & dashboards",
+  full: "Transforming raw institutional data into actionable insights for decision-makers.",
+  ex: "Financial dashboards, enrollment analytics, space utilization."
+}, {
+  id: "a3",
+  zone: "admin",
+  label: "Outreach",
+  detail: "Proactive student outreach",
+  full: "AI-powered identification of students who need support, driving timely intervention.",
+  ex: "Ghost student detection (national finalist). Reverse early alert system."
+}, {
+  id: "sf1",
+  zone: "students-faculty",
+  label: "Learning",
+  detail: "AI as a learning tool",
+  full: "Both students and faculty use AI to digest complex material, synthesize research, and learn faster.",
+  ex: "NotebookLM for research. Students breaking down readings. Faculty preparing lectures."
+}, {
+  id: "sf2",
+  zone: "students-faculty",
+  label: "Course tools",
+  detail: "AI in course management",
+  full: "AI tools embedded in teaching and learning. Faculty design; students interact.",
+  ex: "Canvas AI, PackBack discussions, Boodle Box assignments."
+}, {
+  id: "fa1",
+  zone: "faculty-admin",
+  label: "Governance",
+  detail: "AI governance framework",
+  full: "Guidelines giving faculty and staff clarity on what's allowed, encouraged, and cautionary.",
+  ex: "TMCC AI guidelines on website. AI committee oversight."
+}, {
+  id: "fa2",
+  zone: "faculty-admin",
+  label: "Private AI",
+  detail: "Private AI for sensitive data",
+  full: "Faculty and admin both need on-premises AI for grades, HR, and budget data.",
+  ex: "Campus Llama/Mistral for FERPA-protected data across academic and admin use."
+}, {
+  id: "sa1",
+  zone: "students-admin",
+  label: "Advising",
+  detail: "AI-enhanced advising",
+  full: "Student Services delivers most advising. AI improves it for both students and advisors.",
+  ex: "Dynamic degree pathways with prerequisites, substitutions, availability."
+}, {
+  id: "sa2",
+  zone: "students-admin",
+  label: "Services",
+  detail: "Streamlined student services",
+  full: "Using AI to reduce friction in processes students interact with.",
+  ex: "AI email drafts, FAQ development, automated reminders."
+}, {
+  id: "all1",
+  zone: "all",
+  label: "Training",
+  detail: "Training & professional development",
+  full: "All groups benefit: students for careers, faculty for teaching, staff for operations.",
+  ex: "AI Summit, department workshops, IT Llama trainings, microcredentialing."
+}, {
+  id: "all2",
+  zone: "all",
+  label: "Responsible use",
+  detail: "Responsible & ethical AI use",
+  full: "Data privacy, bias awareness, accuracy limitations, and human oversight for everyone.",
+  ex: "FERPA handling, AI guidelines, 'Don't paste it into a public tool' rule."
+}, {
+  id: "all3",
+  zone: "all",
+  label: "Literacy",
+  detail: "AI literacy as a soft skill",
+  full: "Foundational understanding of what AI can and cannot do, regardless of role.",
+  ex: "AI Summit, department workshops, ITC summits building shared vocabulary."
+}];
+const ZC = {
+  students: C.green,
+  faculty: C.teal,
+  admin: C.purple,
+  "students-faculty": C.orange,
+  "faculty-admin": "#5a3d6a",
+  "students-admin": C.red,
+  all: C.black
+};
+const ZL = {
+  students: "Students",
+  faculty: "Faculty",
+  admin: "Admin & Staff",
+  "students-faculty": "Students + Faculty",
+  "faculty-admin": "Faculty + Admin",
+  "students-admin": "Students + Admin",
+  all: "All Groups"
+};
+
+// ─── USE CASES ───
+const UCS = [{
+  id: 0,
+  name: "Ghost Student Fraud Detection",
+  dept: "IT / Student Services",
+  tools: "Custom ML Model (on-premises)",
+  featured: true,
+  owner: "IT and Admissions & Records",
+  problem: "Organized criminals target community colleges for fraudulent financial aid. Pre-enrollment fraud rates reached 30% of applications.",
+  solution: "IT built an ensemble ML model combining binary classification and numeric regression to score every application. The system flags likely fraud before enrollment, allowing human review.",
+  impact: "$6.5M and $7M in cost avoidance over two consecutive semesters. Only 4% false positive rate. Presented at the Bellwether Conference as a national model.",
+  risks: "Must balance fraud prevention with not creating barriers for legitimate students. Human review of all flagged applications essential. Model requires ongoing tuning.",
+  prompt: "N/A"
+}, {
+  id: 1,
+  name: "Meeting Notes to Action Items",
+  dept: "All Departments",
+  tools: "ChatGPT, Claude, Wispr Flow, Campus Llama",
+  owner: "Any department lead or admin support",
+  problem: "After meetings, writing structured notes and tracking action items is time-consuming. Important decisions and follow-ups get lost, especially when multiple people are responsible for different next steps.",
+  solution: "Use Wispr Flow to dictate notes during the meeting, then paste into AI to organize. For meetings discussing sensitive personnel or student topics, use Campus Llama instead of public tools.",
+  impact: "Professional, structured summaries in minutes instead of hours. Action items captured with clear owners and deadlines, improving follow-through across departments.",
+  risks: "Meeting content may include sensitive personnel or student discussions. Use Campus Llama for any notes containing protected information. Always verify action items and attributed decisions with attendees before distributing.",
+  prompt: "You are an executive assistant at a community college. Here are my rough notes from a department meeting. Please organize them into a professional meeting summary with these sections:\n\n1. MEETING INFO: Date, attendees (if listed), purpose\n2. KEY DECISIONS: Bullet each decision made\n3. ACTION ITEMS: Table format with columns for Task, Owner, Deadline, and Status (default: Pending)\n4. DISCUSSION POINTS: Brief summary of topics discussed\n5. PARKING LOT: Items raised but deferred to a future meeting\n\nKeep the tone professional but not stiff. If something in my notes is unclear, flag it with [CLARIFY] rather than guessing.\n\nMy notes:\n[paste notes here]"
+}, {
+  id: 2,
+  name: "Policy Document Q&A",
+  dept: "All Departments",
+  tools: "NotebookLM, Claude (Projects), ChatGPT (Custom GPT), Campus Llama",
+  owner: "Department leads, HR, compliance staff",
+  problem: "Faculty and staff frequently need to reference lengthy institutional policies, federal regulations, and procedure manuals. Finding specific answers within 50+ page documents is time-consuming, and misinterpreting policy language can have real consequences.",
+  solution: "Upload policy documents to NotebookLM for cross-document search with automatic citations. Or create a Claude Project or Custom GPT pre-loaded with your department's key policy documents so you can ask questions conversationally. For internal-only policies (HR, security, student conduct), use Campus Llama exclusively.",
+  impact: "Instant, cited answers to policy questions without reading entire documents. Particularly valuable for onboarding new staff, responding to student inquiries, and preparing for audits or accreditation.",
+  risks: "AI may misinterpret legal or regulatory nuances. Always verify critical interpretations against the actual source document or with the appropriate office. Never rely solely on AI for compliance decisions. Internal policies should only be processed through Campus Llama.",
+  prompt: "I am uploading our department's [policy name/handbook]. Please read it carefully. When I ask questions:\n\n1. Answer based ONLY on what's in this document\n2. Cite the specific section, page, or paragraph where you found the answer\n3. If the answer isn't clearly addressed in the document, say 'This does not appear to be covered in the document' rather than guessing\n4. If the policy is ambiguous on a point, flag it as ambiguous and explain what's unclear\n5. Use plain language, not legalese, in your answers\n\nReady for my first question."
+}, {
+  id: 3,
+  name: "Training Manual & SOP Builder",
+  dept: "All Departments",
+  tools: "Claude (Projects), ChatGPT (Custom GPT), Campus Llama",
+  owner: "Department leads, admin support staff",
+  problem: "Departmental training manuals and SOPs are often outdated, incomplete, or exist only as tribal knowledge passed verbally from experienced staff. When someone leaves, critical process knowledge walks out the door. Creating comprehensive documentation from scratch is time-intensive.",
+  solution: "Create a Claude Project or Custom GPT pre-loaded with any existing department docs. Describe your processes conversationally (even rough bullet points work) and have the AI structure them into polished, step-by-step manuals with troubleshooting sections and quick-reference guides. For SOPs involving security protocols or student data procedures, use Campus Llama.",
+  impact: "Converts institutional knowledge into formal documentation in a fraction of the time. Ensures consistent training across all staff and preserves critical process knowledge during staff transitions.",
+  risks: "Internal procedures may contain sensitive operational details (system access, security protocols, student data handling). Use Campus Llama for those. Always have a subject matter expert review the final document for accuracy before distribution.",
+  prompt: "I need to create a training manual for [process name, e.g., 'Processing late registration requests' or 'Front desk procedures for new student workers']. I'll describe the process and you'll organize it into a professional training document.\n\nPlease structure the manual as:\n1. PURPOSE: Why this process exists (1-2 sentences)\n2. WHEN TO USE: What triggers this process\n3. STEP-BY-STEP INSTRUCTIONS: Numbered steps with enough detail for someone brand new\n4. COMMON MISTAKES: What goes wrong most often and how to avoid it\n5. TROUBLESHOOTING: If X happens, do Y (table format)\n6. QUICK REFERENCE: One-page checklist version of the steps\n7. WHO TO CONTACT: Escalation path when something falls outside this SOP\n\nHere's my description of the process:\n[describe process here]"
+}, {
+  id: 4,
+  name: "Document & File Organization",
+  dept: "All Departments",
+  tools: "ChatGPT, Claude, Campus Llama",
+  owner: "Any department admin",
+  problem: "Shared server drives accumulate years of files with inconsistent naming, duplicate documents, and unclear folder structures. Staff waste time searching for documents, and important files get buried or lost.",
+  solution: "Export a file listing from your shared drive (just names, dates, sizes -- not the files themselves) and provide it to AI for analysis. The AI can suggest a logical reorganization, identify likely duplicates, flag outdated files for archiving, and propose a naming convention going forward. Use Campus Llama if filenames contain sensitive project or personnel information.",
+  impact: "Cleaner file systems, faster document retrieval, reduced storage costs, and better institutional knowledge management. The naming convention helps prevent the problem from recurring.",
+  risks: "File listings may reveal sensitive information through filenames alone (e.g., 'John_Doe_Disciplinary_2024.pdf'). Use Campus Llama if in doubt. Never upload actual file contents to public tools without reviewing them first.",
+  prompt: "Here is a listing of files from our department shared drive, exported as: filename, date last modified, file size.\n\nPlease:\n1. FOLDER STRUCTURE: Suggest a logical folder hierarchy for organizing these files (aim for 4-6 top-level folders)\n2. NAMING CONVENTION: Propose a consistent naming format we can use going forward\n3. DUPLICATES: Identify files that appear to be duplicates based on similar names and sizes\n4. ARCHIVE CANDIDATES: Flag files not modified in 2+ years as candidates for archiving\n5. PRIORITY: Which folders should we tackle first for the biggest immediate improvement?\n\nHere's the file listing:\n[paste listing here]"
+}, {
+  id: 5,
+  name: "Event Planning Documentation",
+  dept: "All Departments",
+  tools: "ChatGPT, Claude, Zapier",
+  owner: "Event coordinators, department admins",
+  problem: "Campus events require coordinating many details across multiple people and departments. Planning documents like checklists, timelines, and run-of-show documents are often recreated from scratch each time, and details get dropped.",
+  solution: "Describe the event type, scale, and key requirements to AI and have it generate comprehensive planning documents. Set up Zapier flows to automate post-event tasks like survey distribution and follow-up emails. Save the AI-generated templates as starting points for future events.",
+  impact: "Reusable event templates that capture institutional knowledge. Fewer dropped details, more consistent execution, and less time reinventing the wheel for recurring events.",
+  risks: "Event logistics may involve vendor contracts or budget details. Use appropriate tools based on data sensitivity. Always verify AI-generated timelines against actual venue and staff availability.",
+  prompt: "I'm planning a [event type, e.g., 'Welcome Day for new students' or 'department retreat'] at TMCC.\n\nDetails:\n- Expected attendees: [number]\n- Date: [date]\n- Location: [venue]\n- Budget: [if applicable]\n- Special requirements: [catering, AV, speakers, etc.]\n\nPlease create:\n1. PLANNING TIMELINE: Week-by-week checklist starting 6 weeks out\n2. DAY-OF RUN OF SHOW: Minute-by-minute schedule with who's responsible for each item\n3. LOGISTICS CHECKLIST: Catering, AV/tech, signage, setup, registration, teardown\n4. COMMUNICATION PLAN: What to send, to whom, and when (pre-event and post-event)\n5. POST-EVENT SURVEY: 5-7 questions to evaluate the event's success"
+}, {
+  id: 6,
+  name: "Student Email Response Drafting",
+  dept: "Student Services",
+  tools: "ChatGPT (Custom GPT), Claude, Campus Llama",
+  owner: "Student Services Division",
+  problem: "Staff spend significant time composing individual responses to common student inquiries about enrollment, financial aid, advising, and campus resources. Many emails follow similar patterns but each requires personalization and accuracy.",
+  solution: "Build a Custom GPT (or Claude Project) pre-loaded with your department's FAQ document, key policy summaries, and a style guide for tone. Staff paste the student's question and get a draft response they can review and personalize. For any emails containing student PII (names, IDs, grades), use Campus Llama instead.",
+  impact: "Reduces email drafting time by 50% or more while maintaining a consistent, warm, professional tone across the entire department. Staff focus on review and personalization rather than writing from scratch.",
+  risks: "Must strip student PII before using public tools. Always review AI drafts before sending -- AI may get policy details wrong or miss nuance. Maintain human judgment on emotionally sensitive situations (appeals, complaints, distressed students).",
+  prompt: "You are a student services advisor at Truckee Meadows Community College. Your tone is warm, professional, and helpful. You want students to feel supported, not like they're getting a form letter.\n\nA student has emailed with this question:\n[paste student's email or describe their question]\n\nPlease draft a response that:\n1. Directly answers their question\n2. Mentions any relevant deadlines they should know about\n3. Proactively suggests one related resource or next step they might not have thought to ask about\n4. Includes a friendly closing that invites them to follow up\n5. Keeps the total length to 150 words or less"
+}, {
+  id: 7,
+  name: "FAQ & Knowledge Base Development",
+  dept: "Student Services",
+  tools: "ChatGPT (Custom GPT), Claude, Campus Llama",
+  owner: "Student Services, HR, front desk staff",
+  problem: "The same questions arrive repeatedly via email, phone, and walk-ins, consuming staff time that could be spent on complex cases. Existing FAQ pages may be incomplete, poorly organized, or written in institutional jargon students don't understand.",
+  solution: "Compile the most common questions from email review, front desk logs, and staff input. Use AI to generate clear, jargon-free answers organized by category. Then build a Custom GPT loaded with the FAQ so staff can query it in real time when a question comes in they're unsure about.",
+  impact: "Creates self-service resources that deflect repetitive inquiries. The Custom GPT becomes a living knowledge base staff can consult instantly, especially useful for new hires and cross-trained staff.",
+  risks: "FAQ answers must be verified for accuracy against current policy and kept up to date. Avoid including specific student case details in public tools. Assign someone to review and update the FAQ quarterly.",
+  prompt: "Here are the 20 most frequently asked questions we receive from students, compiled from our email inbox and front desk logs.\n\nFor each question, please:\n1. Write a clear, friendly answer in 2-4 sentences\n2. Use plain language a first-generation college student would understand (no jargon like 'matriculation' or 'bursar')\n3. Include the specific next step the student should take (e.g., 'Visit the Financial Aid office in RDMT 229' or 'Log into MyTMCC and click...')\n4. Group related questions under intuitive category headings\n\nQuestions:\n[paste questions here]"
+}, {
+  id: 8,
+  name: "Student Outreach Campaign Builder",
+  dept: "Student Services",
+  tools: "ChatGPT, Claude, Canva, Zapier",
+  owner: "Student Services, Marketing",
+  problem: "Reaching students at critical moments (registration deadlines, financial aid reminders, event promotion) requires creating coordinated messaging across email, text, and social media quickly. Campaigns are often rushed or inconsistent.",
+  solution: "Define the campaign goal, audience, and key dates. AI generates a complete multi-touch campaign across all channels. Use Canva's AI for matching visual assets. Set up a Zapier flow to schedule and automate delivery at the right times.",
+  impact: "Coordinated, professional outreach campaigns created in hours instead of days. More consistent student communication during the periods that matter most for retention and enrollment.",
+  risks: "Student contact information is FERPA-protected. Use Campus Llama for any messaging that includes student-specific data. Review all automated Zapier flows before activating. Have Marketing review for brand consistency.",
+  prompt: "I need to create a student outreach campaign for [goal, e.g., 'spring 2027 registration' or 'FAFSA completion reminder'].\n\nKey info:\n- Target audience: [e.g., 'current students who haven't registered for next semester']\n- Key deadline: [date]\n- Call to action: [what you want them to do]\n\nPlease create:\n1. INITIAL EMAIL (send 2 weeks before deadline): Informative, sets context, ~150 words\n2. REMINDER EMAIL (1 week before): More urgent, shorter, ~100 words\n3. TEXT MESSAGE (2 days before): Under 160 characters, clear CTA\n4. INSTAGRAM POST: Engaging, casual tone, emoji welcome, 5 relevant hashtags\n5. SUBJECT LINES: 2 options for each email (one straightforward, one creative)"
+}, {
+  id: 9,
+  name: "Scheduling & Event Coordination",
+  dept: "Student Services",
+  tools: "ChatGPT, Claude, Zapier",
+  owner: "Student Activities, department leads",
+  problem: "Coordinating events like Spirit Days, orientation sessions, and multi-department meetings requires extensive email back-and-forth to find times, confirm logistics, and communicate details to all participants.",
+  solution: "Use AI to draft poll emails, create logistics documents, and generate communication templates for recurring events. Zapier can automate reminder sequences and post-event follow-ups. AI is particularly good at turning a rough idea into a structured plan.",
+  impact: "Less time lost to scheduling logistics. Events and meetings planned more consistently with professional communication and fewer coordination gaps.",
+  risks: "Don't paste personal calendar details or private availability into public AI tools. Describe constraints generally instead. Use Zapier's built-in scheduling tools for the actual calendar coordination.",
+  prompt: "I need to coordinate [event type, e.g., 'a Spirit Day event' or 'a quarterly all-hands meeting for Student Services'].\n\nHere's what I know so far:\n- Purpose: [brief description]\n- Attendees: [who and approximately how many]\n- Timing: [preferred dates/times or constraints]\n- Location options: [if known]\n- Key requirements: [food, AV, setup, etc.]\n\nPlease help me create:\n1. A brief, professional email to send to participants confirming the event\n2. A logistics checklist so nothing falls through the cracks\n3. A day-of timeline if applicable\n4. A follow-up email template to send after the event"
+}, {
+  id: 10,
+  name: "FERPA-Safe Counseling Notes",
+  dept: "Student Services",
+  tools: "Campus Llama, Campus Mistral ONLY",
+  owner: "Counseling Center",
+  problem: "Writing detailed counseling session notes is time-consuming and must be done carefully to protect student privacy under FERPA. Counselors often fall behind on documentation, and note quality varies.",
+  solution: "Use Campus Llama or Mistral exclusively (NEVER public tools for this use case). Dictate or type rough session notes immediately after a session, then have the on-premises AI organize them into structured, professional clinical documentation.",
+  impact: "Faster note completion while maintaining full FERPA compliance. More consistent documentation format across all counselors. Counselors spend less time on paperwork and more time with students.",
+  risks: "THIS USE CASE MUST USE ON-PREMISES AI ONLY. No student counseling information should ever be entered into ChatGPT, Claude, or any public AI tool. Notes should always be reviewed and approved by the counselor before filing. AI should never generate clinical assessments or diagnoses.",
+  prompt: "I just completed a student counseling session. Here are my rough notes. Please organize them into a structured counseling note using this format:\n\n1. PRESENTING CONCERN: What the student came in for (1-2 sentences)\n2. SESSION SUMMARY: What we discussed and explored\n3. INTERVENTIONS/APPROACHES: What techniques or strategies were used\n4. STUDENT RESPONSE: How the student engaged and responded\n5. FOLLOW-UP PLAN: Next steps, referrals, or future session goals\n\nIMPORTANT RULES:\n- Use professional clinical language\n- Do NOT add any information that isn't in my notes\n- Do NOT make clinical assessments or suggest diagnoses\n- If something in my notes is unclear, mark it [VERIFY] for me to review\n\nMy rough notes:\n[paste notes here]"
+}, {
+  id: 11,
+  name: "Rubric & Assessment Design",
+  dept: "Academic Affairs",
+  tools: "Canvas AI, ChatGPT, Claude",
+  owner: "Faculty",
+  problem: "Developing clear, fair rubrics aligned to learning outcomes is critical for consistent grading, but creating them from scratch is time-consuming. Many faculty reuse rubrics that don't fully match updated assignments or learning outcomes.",
+  solution: "Describe your assignment goals and the specific learning outcomes being assessed. Canvas AI can generate rubrics directly in the LMS. For more complex or customized rubrics, use ChatGPT or Claude to draft them, then import into Canvas.",
+  impact: "Faster rubric creation with more consistent, specific criteria. Rubrics are explicitly aligned to learning outcomes and institutional standards from the start.",
+  risks: "AI-generated rubrics may not capture discipline-specific nuances or expectations. Faculty should always review and customize all criteria. Ensure alignment with program-level outcomes and accreditation standards.",
+  prompt: "I need a grading rubric for the following assignment:\n\nCourse: [course name and number]\nAssignment: [describe the assignment]\nLearning outcomes being assessed:\n1. [outcome 1]\n2. [outcome 2]\n3. [outcome 3]\n\nPlease create a rubric with:\n- 4 performance levels: Exemplary (A), Proficient (B), Developing (C), Beginning (D/F)\n- 4-5 criteria rows, each tied to a specific learning outcome above\n- Each cell should contain specific, observable, measurable descriptors (not vague words like 'good' or 'adequate')\n- Include point values that total to [total points]\n\nFormat as a table I can import into Canvas."
+}, {
+  id: 12,
+  name: "Math Placement & Advising Follow-Up",
+  dept: "Academic Affairs",
+  tools: "ChatGPT, Claude, Campus Llama",
+  owner: "Academic Affairs, Advising",
+  problem: "Accuplacer placement data arrives in massive files that a dean manually sifts through. Systematic follow-up on whether placements lead to student success (course completion, next-course enrollment, degree progress) is haphazard and done by request rather than routine.",
+  solution: "Upload anonymized placement data to ChatGPT or Claude for pattern analysis. For files containing student identifiers, use Campus Llama exclusively. AI generates summary reports on placement effectiveness and flags cohorts or placement levels that may need attention.",
+  impact: "Systematic, routine insight into whether math placements are actually working. Data-driven adjustments to placement cutoffs and math pathways instead of anecdotal decision-making.",
+  risks: "Placement data contains student records and must be anonymized before using public tools, or processed entirely through Campus Llama. Verify all statistical claims before making policy or curriculum changes.",
+  prompt: "I have anonymized math placement data for [semester/year]. The data includes: placement level, course enrolled, final grade, and whether the student enrolled in the next math course.\n\nPlease analyze:\n1. COMPLETION RATES: What percentage of students at each placement level completed their course with a C or better?\n2. PROGRESSION: What percentage continued to the next math course in the sequence?\n3. PATTERNS: Are there any placement levels where students are significantly underperforming or overperforming expectations?\n4. RECOMMENDATIONS: Based on the data, what adjustments might improve student outcomes?\n\nPresent findings in a format I could share with our CMP dean.\n\n[paste or upload data]"
+}, {
+  id: 13,
+  name: "Research Synthesis for Reports",
+  dept: "Academic Affairs / IR",
+  tools: "Perplexity, NotebookLM, Claude (Projects)",
+  owner: "Faculty, IR, accreditation coordinators",
+  problem: "Accreditation reports, program reviews, and curriculum development require synthesizing findings across many sources. This research and writing process is slow and often falls to a small number of staff.",
+  solution: "Use Perplexity for web research with automatic citations. Upload multiple source documents to NotebookLM for cross-document analysis and audio overview generation. Build a Claude Project with all reference materials for ongoing synthesis across multiple sessions.",
+  impact: "Accelerated research and writing for institutional reports. NotebookLM's audio overviews help teams quickly align on key findings. Claude Projects keep all context in one place across work sessions.",
+  risks: "AI synthesis may miss nuances or over-emphasize secondary findings. Always cross-check citations and verify that sources are current, peer-reviewed, and relevant to your specific institutional context.",
+  prompt: "I'm preparing a [report type, e.g., 'program review for our Nursing program' or 'accreditation self-study section on student support services'].\n\nHere are [number] sources I've gathered (attached or pasted below).\n\nPlease:\n1. SYNTHESIZE key findings across all sources (don't just summarize each one separately)\n2. IDENTIFY areas of consensus -- what do most sources agree on?\n3. IDENTIFY areas of disagreement or gaps in the research\n4. HIGHLIGHT the 3-5 findings most relevant to a community college context\n5. SUGGEST how these findings could be cited in our report to support our narrative\n\n[attach or paste sources]"
+}, {
+  id: 14,
+  name: "Data Narrative Reports",
+  dept: "IR / Budgets",
+  tools: "ChatGPT, Claude, Campus Llama",
+  owner: "Institutional Research, Budget office, department directors",
+  problem: "Turning raw data tables and metrics into readable narrative reports for stakeholders requires significant writing effort. Different audiences (Board, department heads, grant funders) need different levels of detail and framing from the same data.",
+  solution: "Provide AI with your data tables, key metrics, and context about who will read the report. AI generates polished narrative sections that interpret the data, highlight trends, and frame findings appropriately. Campus Llama for any data that could identify individuals or small cohorts.",
+  impact: "Dramatically reduces time between data collection and report delivery. Enables generating multiple audience-specific versions from the same source data without rewriting from scratch.",
+  risks: "Aggregated data may still be identifiable for very small cohorts (e.g., 3 students in a program). Use Campus Llama for anything that could identify individuals. Always verify that AI's statistical interpretations are accurate before publishing.",
+  prompt: "I need to write the narrative section of a [report type] for [audience, e.g., 'the Board of Trustees' or 'our Perkins grant renewal'].\n\nHere is the data:\n[paste data table or key metrics]\n\nContext:\n- Time period: [semester/year]\n- Comparison: [compared to what -- last year? benchmark? goal?]\n- Key story: [what's the main takeaway you want readers to get?]\n\nPlease write a 2-3 paragraph narrative that:\n1. Leads with the most important finding\n2. Puts numbers in context (percentages, comparisons, trends)\n3. Acknowledges any areas of concern without being alarmist\n4. Ends with what this means going forward\n\nTone: [professional/formal for Board, or conversational for internal use]"
+}, {
+  id: 15,
+  name: "Automated Recurring Reports",
+  dept: "Budgets",
+  tools: "Zapier, ChatGPT, Claude",
+  owner: "Budget office, department admins",
+  problem: "Recurring reports (monthly budget summaries, weekly enrollment updates) require pulling the same data, formatting it the same way, and distributing to the same people every cycle. This manual process eats hours and is prone to inconsistency.",
+  solution: "Build a Zapier flow that triggers on a schedule: pulls data from your source system, sends it to an AI for narrative formatting, and distributes the finished report via email. Start with one simple recurring report and expand from there.",
+  impact: "Eliminates hours of manual report assembly each cycle. Reports arrive on time every time with consistent formatting, regardless of who's in the office that week.",
+  risks: "Budget data is sensitive. Ensure Zapier connections use institutional accounts with appropriate permissions. Test any automated flow thoroughly in a sandbox before going live. Have someone spot-check automated reports for the first few cycles.",
+  prompt: "Here is this month's budget data for [department name].\n\nPlease format this into our standard monthly budget summary with these sections:\n1. BUDGET VS. ACTUALS: Table showing each line item, budgeted amount, actual spend, and variance\n2. NOTABLE VARIANCES: Call out any line items where actual spend differs from budget by more than 5%, with a brief explanation if the data suggests one\n3. UPCOMING COMMITMENTS: List any known upcoming expenses or encumbrances\n4. RECOMMENDED ACTIONS: Based on the variances, suggest 1-2 actions for the department head to consider\n\nKeep it to one page. Use a professional, neutral tone.\n\n[paste data]"
+}, {
+  id: 16,
+  name: "Social Media Content Pipeline",
+  dept: "Marketing",
+  tools: "ChatGPT, Claude, Canva, Zapier",
+  owner: "Marketing and Communications",
+  problem: "Every college announcement, event, and news item needs to be reformatted for multiple social media platforms, each with different character limits, tones, and audience expectations. This is repetitive work that delays content distribution.",
+  solution: "Feed your source material (press release, event announcement, news article) to AI and generate platform-specific versions in one pass. Use Canva's AI features to create matching visual assets. Set up a Zapier flow to auto-draft social posts when new announcements are published in your CMS.",
+  impact: "One source document instantly becomes content for every platform. Zapier automation reduces manual copy-pasting and scheduling. More consistent institutional voice across channels.",
+  risks: "All AI-generated social content must be reviewed for brand consistency, accuracy, and tone before publishing. AI may not capture your specific institutional voice without guidance. Monitor any Zapier automation flows regularly.",
+  prompt: "Here is a college announcement:\n[paste announcement text]\n\nPlease create social media posts for each platform:\n\n1. LINKEDIN: Professional tone, 150-200 words, highlights institutional impact, ends with a call to action\n2. INSTAGRAM: Casual, engaging, emoji welcome, 80-100 words max, include 5 relevant hashtags (mix of branded and general), suggest what the image should show\n3. X/TWITTER: Under 280 characters, punchy, includes the most compelling single fact\n4. FACEBOOK: Conversational, 100-150 words, written to encourage shares and comments\n\nFor all posts:\n- Our brand voice is [warm/professional/community-focused]\n- Target audience is [prospective students / current students / community / all]\n- The most important thing to communicate is [key message]"
+}, {
+  id: 17,
+  name: "Website SEO & Metadata",
+  dept: "Web Services",
+  tools: "ChatGPT, Claude, Perplexity",
+  owner: "Web Services",
+  problem: "Many website pages lack optimized metadata, alt text, and structured content for both traditional search engines and AI-powered search tools like Perplexity and Google AI Overviews. Prospective students may not find TMCC programs when searching.",
+  solution: "Provide page content to AI and get optimized title tags, meta descriptions, header structures, and image alt text. Use Perplexity to research what prospective students actually search for when looking for community college programs in Nevada.",
+  impact: "Improved search visibility for prospective students. Future-proofed web presence as AI-powered search becomes increasingly how students discover programs.",
+  risks: "SEO best practices change frequently. Verify AI suggestions against current recommendations. Avoid keyword stuffing or misleading descriptions that could hurt credibility or rankings.",
+  prompt: "Here is the content from our [program/department] web page:\n[paste page content]\n\nPlease provide:\n1. PAGE TITLE: Optimized for search, under 60 characters, includes primary keyword\n2. META DESCRIPTION: Compelling, under 155 characters, includes a call to action\n3. H1/H2 STRUCTURE: Recommended header hierarchy that's both user-friendly and SEO-optimized\n4. ALT TEXT: For each image on the page (I'll describe what's in them: [describe images])\n5. KEYWORD OPPORTUNITIES: 3-5 search terms prospective students likely use that this page should target\n6. AI SEARCH OPTIMIZATION: Any structured data or content changes that would help this page appear in AI-generated search results\n\nContext: We're a community college in Reno, Nevada. Our target audience is prospective students researching programs."
+}, {
+  id: 18,
+  name: "Job Description Standardization",
+  dept: "HR",
+  tools: "Claude, ChatGPT, Campus Llama",
+  owner: "Human Resources",
+  problem: "Job descriptions, essential functions documents, and work performance standards are inconsistent across departments. Updating them is tedious, and creating new ones for emerging roles (especially AI-related positions) requires research and careful language.",
+  solution: "Provide the role's key responsibilities, required qualifications, and any existing documentation to the AI. Use Campus Llama for internal classification details, salary information, or anything not publicly posted. AI generates standardized documentation following institutional formatting conventions.",
+  impact: "Produces consistent, compliant, inclusive job documentation significantly faster. Easily updated when positions evolve. Particularly useful for creating descriptions for new roles where no template exists.",
+  risks: "Classification details and salary information are sensitive. Use Campus Llama for any internal HR documentation. Have HR legal review all output for ADA compliance, equal opportunity language, and institutional policy alignment.",
+  prompt: "I need to [create/update] a job description for the following position:\n\nTitle: [position title]\nDepartment: [department]\nReports to: [supervisor title]\nClassification: [classified staff / professional / faculty / admin]\n\nKey responsibilities:\n[list the main duties]\n\nRequired qualifications:\n[list minimum requirements]\n\nPlease format this as a professional job description with these sections:\n1. POSITION SUMMARY: 2-3 sentence overview of the role\n2. ESSENTIAL FUNCTIONS: Bulleted list with action verbs, each starting with a measurable verb\n3. MINIMUM QUALIFICATIONS: Education and experience requirements\n4. PREFERRED QUALIFICATIONS: Nice-to-haves\n5. KNOWLEDGE, SKILLS & ABILITIES: What the person needs to be able to do\n6. WORKING CONDITIONS: Physical requirements, schedule, environment\n\nUse inclusive, gender-neutral language throughout. Avoid requirements that could create unnecessary barriers to qualified candidates."
+}, {
+  id: 19,
+  name: "Grant Proposal Narratives",
+  dept: "Foundation and Grants",
+  tools: "Claude (Projects), ChatGPT, Perplexity",
+  owner: "Foundation and Grants staff",
+  problem: "Grant proposals require compelling narratives that precisely align program goals with funder priorities. Each funder has different language, priorities, and evaluation criteria. Writing these narratives is one of the most time-intensive parts of the grants process.",
+  solution: "Create a Claude Project pre-loaded with your institutional data (mission, strategic plan, program outcomes, demographics) and any previous successful proposals. Use Perplexity to research the funder's recent awards, stated priorities, and the kind of language they use. Draft narrative sections iteratively, refining alignment with funder goals.",
+  impact: "Accelerates the proposal development cycle, enabling the grants team to pursue more funding opportunities within existing capacity. Better alignment with funder language and priorities from the first draft.",
+  risks: "Grant narratives must be completely accurate, especially outcome data and financial projections. Internal budget data should be processed through Campus Llama only. The PI and grants officer must review every proposal before submission. Never fabricate or embellish data.",
+  prompt: "I'm writing a grant proposal for [funder name] to support [program name/description].\n\nFunder's stated priorities:\n[paste from their RFP or website]\n\nOur program details:\n[describe the program, who it serves, outcomes to date]\n\nSection to draft: [e.g., Statement of Need / Project Description / Evaluation Plan / Sustainability]\n\nPlease draft this section with the following approach:\n1. Lead with the need, using data to establish urgency\n2. Connect our program directly to the funder's stated priorities (use their language where natural)\n3. Be specific about outcomes and how we'll measure them\n4. Tone: Confident and evidence-based, but not overselling\n5. Length: [target word count]\n\nInstitutional context:\n- TMCC serves [demographics]\n- Our mission: [mission statement or summary]"
+}, {
+  id: 20,
+  name: "Federal Updates & Regulation Research",
+  dept: "Foundation and Grants",
+  tools: "Perplexity, NotebookLM, Campus Llama",
+  owner: "Foundation and Grants, Compliance",
+  problem: "Federal regulations affecting grant programs, financial aid, and institutional compliance change frequently. Staff must monitor updates across multiple agency websites, and reading dense regulatory language is slow and easy to misinterpret.",
+  solution: "Use Perplexity to search for recent federal updates by specific topic area (it provides cited sources automatically). Upload lengthy regulation documents to NotebookLM for interactive Q&A with citations. Use Campus Llama for any analysis involving your institution's specific compliance status.",
+  impact: "Staff stay current on regulatory changes without spending hours monitoring websites. Faster, clearer understanding of how federal changes affect institutional operations and grant programs.",
+  risks: "Regulatory interpretation has legal implications. AI summaries are a research starting point, not legal advice. Always verify against official Federal Register publications and consult your compliance officer or legal counsel for any action items.",
+  prompt: "Please search for recent federal updates related to [specific topic, e.g., 'Title IV financial aid regulations' or 'Perkins V funding requirements' or 'AEFLA program changes'].\n\nFor each relevant update you find:\n1. WHAT CHANGED: Plain-language summary (2-3 sentences)\n2. EFFECTIVE DATE: When does this take effect?\n3. SOURCE: Link to the official document\n4. INSTITUTIONAL IMPACT: How could this affect a community college's [grant programs / financial aid office / compliance requirements]?\n5. ACTION REQUIRED: Does this require any institutional response, and by when?\n\nFocus on changes from the past 6 months. Flag anything with an upcoming deadline."
+}, {
+  id: 21,
+  name: "Work Order Prioritization",
+  dept: "Facilities",
+  tools: "ChatGPT, Claude, Campus Llama",
+  owner: "Facilities Management",
+  problem: "Maintenance work orders arrive with varying urgency, but triage is manual and inconsistent across shifts. Critical issues involving safety hazards or significant energy loss sometimes wait behind cosmetic requests because there's no systematic scoring.",
+  solution: "Describe or paste a batch of incoming work orders to AI along with your prioritization criteria. AI scores and ranks them with reasoning. Use Campus Llama if work orders reference building security systems or sensitive infrastructure details.",
+  impact: "Faster response to genuinely critical issues. More consistent, defensible prioritization across shifts, supervisors, and staff members.",
+  risks: "AI prioritization should always inform, not replace, human judgment. Emergency safety issues (gas leaks, electrical hazards, flooding) should always bypass any queue and be handled immediately regardless of AI scoring.",
+  prompt: "You are a facilities management coordinator at a community college campus. Here are [number] maintenance work orders submitted today.\n\nPlease rank them by priority using these weighted criteria:\n1. SAFETY RISK (highest weight): Could this injure someone or create a liability?\n2. ENERGY/COST IMPACT: Is this wasting energy or money every hour it goes unaddressed?\n3. STUDENT EXPERIENCE: Does this directly affect classrooms, labs, or common areas students use?\n4. OPERATIONAL IMPACT: Does this prevent staff from doing their jobs?\n5. TIMELINE URGENCY: Is there an upcoming event, inspection, or deadline?\n\nFor each work order, provide:\n- Priority ranking (1 = most urgent)\n- Priority level: CRITICAL / HIGH / MEDIUM / LOW\n- Brief reasoning (1 sentence)\n\nWork orders:\n[paste work orders here]"
+}, {
+  id: 22,
+  name: "Demand Forecasting for Campus Services",
+  dept: "Facilities",
+  tools: "ChatGPT, Claude, Perplexity",
+  owner: "Auxiliary Services",
+  problem: "Campus cafe and vending offerings are based on manager intuition rather than data analysis. This leads to food waste on slow days, stockouts on busy days, and menu items that don't match what students actually want.",
+  solution: "Provide purchasing history and any available foot traffic data to AI for pattern analysis. Use Perplexity to research trending food service models at peer institutions. AI identifies patterns and suggests data-driven menu adjustments, pricing changes, and stocking strategies.",
+  impact: "Reduced food waste, better alignment with student preferences, improved profit margins, and a more responsive campus dining experience.",
+  risks: "Historical purchasing data may not account for seasonal shifts, special events, or menu changes. Recommendations should be validated against supplier contracts, budget constraints, and kitchen capacity before implementation.",
+  prompt: "Here is [timeframe, e.g., '3 months' or 'one semester'] of purchasing data for our campus cafe/food service.\n\nThe data includes: [describe what's in the data -- item names, quantities sold, dates, prices, waste amounts, etc.]\n\nPlease analyze:\n1. TOP PERFORMERS: Which items sell most consistently? Any that are trending up or down?\n2. WASTE ANALYSIS: Which items have the highest waste rate? What patterns suggest why?\n3. DAY/TIME PATTERNS: Are there predictable busy and slow periods? Should we adjust hours or staffing?\n4. PRICING: Are any items priced in a way that seems misaligned with their popularity or cost?\n5. MENU RECOMMENDATIONS: Suggest 3 specific, actionable changes that could reduce waste and improve revenue\n\n[paste or describe data]"
+}, {
+  id: 23,
+  name: "Government Bills & Regulations Assistant",
+  dept: "Gov't Relations",
+  tools: "Perplexity, ChatGPT, Claude",
+  owner: "Government Relations, Compliance, Administration",
+  problem: "Staying current on state and federal legislation that could impact the college requires constant monitoring of government websites. When relevant bills are identified, understanding the dense legal language and determining institutional impact takes significant expertise and time.",
+  solution: "Use Perplexity to search for recently introduced or amended bills by topic area (education, workforce, financial aid, etc.). Paste bill text into ChatGPT or Claude for plain-language summaries, impact analysis, and identification of action items. Build a Claude Project with your institution's profile so the AI can assess impact more specifically.",
+  impact: "Faster identification of relevant legislation. Staff can quickly understand complex regulatory language without needing a law degree. Government relations team can brief leadership more rapidly on emerging issues.",
+  risks: "AI summaries of legislation may miss nuances, recent amendments, or implementation details. Always verify analysis against the actual bill text. Consult legal counsel before making any compliance decisions based on AI interpretation.",
+  prompt: "Here is the text of [bill number and name, e.g., 'Nevada SB 199 - Artificial Intelligence in Education']:\n[paste bill text or provide a link for Perplexity to retrieve]\n\nPlease provide:\n1. PLAIN-LANGUAGE SUMMARY: What does this bill do? (2-3 paragraphs, no jargon)\n2. KEY PROVISIONS: Bullet the 5-7 most important specific requirements or changes\n3. INSTITUTIONAL IMPACT: How could this affect a community college? Consider impacts on curriculum, operations, technology, staffing, and compliance\n4. TIMELINE: When does it take effect? Are there phased implementation dates?\n5. COMPLIANCE REQUIREMENTS: What specific actions would an institution need to take?\n6. AMBIGUITIES: Flag anything in the bill that seems vague, open to interpretation, or likely to need clarification through regulation\n\nContext: We are a public community college in Nevada with approximately [X] students."
+}];
+const TOOLS = [{
+  name: "ChatGPT",
+  cat: "Public",
+  desc: "General-purpose AI. Custom GPTs for specialized tools with your documents.",
+  url: "https://chat.openai.com"
+}, {
+  name: "Claude",
+  cat: "Public",
+  desc: "Strong analysis and writing. Projects keep context. Interactive artifacts.",
+  url: "https://claude.ai"
+}, {
+  name: "Gemini",
+  cat: "Public",
+  desc: "Google's AI, integrated with Workspace. Research and document analysis.",
+  url: "https://gemini.google.com"
+}, {
+  name: "Perplexity",
+  cat: "Public",
+  desc: "Research engine with cited sources. Fact-finding and literature review.",
+  url: "https://perplexity.ai"
+}, {
+  name: "Grok",
+  cat: "Public",
+  desc: "xAI's conversational AI with real-time information access.",
+  url: "https://grok.x.ai"
+}, {
+  name: "NotebookLM",
+  cat: "Public",
+  desc: "Synthesizes uploaded documents. Audio overviews and video from sources.",
+  url: "https://notebooklm.google.com"
+}, {
+  name: "Canva",
+  cat: "Public",
+  desc: "Design with AI for images, layouts, presentations.",
+  url: "https://www.canva.com"
+}, {
+  name: "Wispr Flow",
+  cat: "Public",
+  desc: "Voice dictation that transcribes speech into polished text.",
+  url: "https://www.wispr.ai"
+}, {
+  name: "Zapier",
+  cat: "Public",
+  desc: "Automation connecting apps. AI-powered workflows for repetitive tasks.",
+  url: "https://zapier.com"
+}, {
+  name: "Lovable",
+  cat: "Public",
+  desc: "AI web app builder. Functional apps from natural language.",
+  url: "https://lovable.dev"
+}, {
+  name: "Grammarly",
+  cat: "Academic",
+  desc: "Writing assistant for grammar, clarity, tone. Academic writing support.",
+  url: "https://www.grammarly.com"
+}, {
+  name: "Boodle Box",
+  cat: "Academic",
+  desc: "Faculty chatbot and AI assignment creation. Under evaluation.",
+  url: "https://boodlebox.ai"
+}, {
+  name: "Canvas AI",
+  cat: "Academic",
+  desc: "LMS AI for rubrics and course design. Paid license July 2026.",
+  url: "https://www.instructure.com/canvas"
+}, {
+  name: "TurnItIn",
+  cat: "Academic",
+  desc: "Plagiarism detection, AI writing analysis, writing quality.",
+  url: "https://www.turnitin.com"
+}, {
+  name: "PackBack",
+  cat: "Academic",
+  desc: "AI discussions developing student critical thinking.",
+  url: "https://www.packback.co"
+}, {
+  name: "Campus Llama",
+  cat: "Internal",
+  desc: "Llama 3.1 (8B). Faster, simpler tasks. FERPA-safe. Data stays on campus.",
+  url: null
+}, {
+  name: "Campus Mistral",
+  cat: "Internal",
+  desc: "Mistral (24B). Complex analysis, nuanced writing. FERPA-safe.",
+  url: null
+}];
+const CHALLENGES = [{
+  title: "Keeping pace with rapid AI evolution",
+  detail: "AI tools and capabilities change faster than any curriculum cycle. Both institutions are taking a guidelines-first approach, adapting in real time while building toward more formal frameworks."
+}, {
+  title: "Building toward a coordinated regional framework",
+  detail: "Several efforts are underway: NSHE's AI Across NSHE initiative, Nevada Department of Education's STELLAR program, Senate Bill 199 guidance, and TMCC's AI and Emerging Technologies Workgroup. This TMCC-WCSD partnership adds a critical K-16 layer to connect these efforts locally."
+}, {
+  title: "Combating fraud with AI",
+  detail: "Organized criminals increasingly target educational institutions. TMCC responded by building an ML model that has achieved $13.5M+ in cost avoidance, showing how AI itself can be a powerful defense."
+}, {
+  title: "Sustainability and responsible infrastructure",
+  detail: "TMCC's on-premises AI server uses existing server room cooling with no additional environmental footprint, demonstrating that institutional AI can be deployed sustainably."
+}, {
+  title: "Supporting academic integrity in an AI world",
+  detail: "Faculty need tools and training to evolve assessments and set clear expectations. Both institutions are working through education and transparent AI use policies that maintain academic freedom."
+}, {
+  title: "Protecting student data (FERPA)",
+  detail: "Both institutions prohibit entering personally identifiable information into public AI tools. TMCC's on-premises server provides a FERPA-safe alternative for sensitive work."
+}, {
+  title: "Evolving from guidelines to policy",
+  detail: "Both TMCC and WCSD have published AI guidelines. The goal is to develop formal policy over time while maintaining the flexibility that guidelines provide as the technology continues to evolve."
+}];
+
+// ─── PIPELINE DIAGRAM ───
+function PipelineDiagram() {
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 860 465",
+    style: {
+      width: "100%",
+      maxWidth: 860,
+      display: "block",
+      margin: "0 auto"
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("marker", {
+    id: "arr",
+    viewBox: "0 0 10 10",
+    refX: "9",
+    refY: "5",
+    markerWidth: "7",
+    markerHeight: "7",
+    orient: "auto"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M0,0 L10,5 L0,10 Z",
+    fill: C.gray500
+  })), /*#__PURE__*/React.createElement("marker", {
+    id: "arrT",
+    viewBox: "0 0 10 10",
+    refX: "9",
+    refY: "5",
+    markerWidth: "7",
+    markerHeight: "7",
+    orient: "auto"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M0,0 L10,5 L0,10 Z",
+    fill: C.teal
+  }))), /*#__PURE__*/React.createElement("rect", {
+    x: "280",
+    y: "10",
+    width: "260",
+    height: "55",
+    rx: "28",
+    fill: "#E8EEF4",
+    stroke: C.wcsdBlue,
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "32",
+    textAnchor: "middle",
+    fontSize: "14",
+    fontWeight: "700",
+    fill: C.wcsdBlue
+  }, "Washoe County School District"), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "48",
+    textAnchor: "middle",
+    fontSize: "11",
+    fill: C.gray600
+  }, "K-12 AI literacy & STEM foundation"), /*#__PURE__*/React.createElement("line", {
+    x1: "410",
+    y1: "65",
+    x2: "410",
+    y2: "92",
+    stroke: C.gray500,
+    strokeWidth: "1.5",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "310",
+    y: "92",
+    width: "200",
+    height: "40",
+    rx: "8",
+    fill: C.gray100,
+    stroke: C.gray300,
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "117",
+    textAnchor: "middle",
+    fontSize: "14",
+    fontWeight: "700",
+    fill: C.black
+  }, "High School Graduation"), /*#__PURE__*/React.createElement("line", {
+    x1: "260",
+    y1: "132",
+    x2: "150",
+    y2: "150",
+    stroke: C.gray500,
+    strokeWidth: "1.5",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "410",
+    y1: "132",
+    x2: "410",
+    y2: "165",
+    stroke: C.gray500,
+    strokeWidth: "1.5",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "560",
+    y1: "132",
+    x2: "670",
+    y2: "150",
+    stroke: C.gray500,
+    strokeWidth: "1.5",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "35",
+    y: "160",
+    width: "230",
+    height: "55",
+    rx: "10",
+    fill: "#FFF3D0",
+    stroke: "#E0CFA0",
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "150",
+    y: "188",
+    textAnchor: "middle",
+    fontSize: "13",
+    fontWeight: "700",
+    fill: C.black
+  }, "Entry-level workforce"), /*#__PURE__*/React.createElement("text", {
+    x: "150",
+    y: "204",
+    textAnchor: "middle",
+    fontSize: "11",
+    fill: C.gray600
+  }, "AI-enabled tech support, data entry & ops"), /*#__PURE__*/React.createElement("rect", {
+    x: "290",
+    y: "165",
+    width: "240",
+    height: "55",
+    rx: "10",
+    fill: `${C.green}20`,
+    stroke: C.green,
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "188",
+    textAnchor: "middle",
+    fontSize: "13",
+    fontWeight: "700",
+    fill: C.black
+  }, "TMCC"), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "200",
+    textAnchor: "middle",
+    fontSize: "11",
+    fill: C.gray600
+  }, "Associate degrees, certificates"), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "214",
+    textAnchor: "middle",
+    fontSize: "11",
+    fill: C.gray600
+  }, "& micro-credentials"), /*#__PURE__*/React.createElement("rect", {
+    x: "555",
+    y: "160",
+    width: "230",
+    height: "55",
+    rx: "10",
+    fill: "#E8DCF0",
+    stroke: "#C8B8D8",
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "670",
+    y: "188",
+    textAnchor: "middle",
+    fontSize: "13",
+    fontWeight: "700",
+    fill: C.black
+  }, "NSHE Universities"), /*#__PURE__*/React.createElement("text", {
+    x: "670",
+    y: "204",
+    textAnchor: "middle",
+    fontSize: "11",
+    fill: C.gray600
+  }, "UNR, NSC, UNLV & others"), /*#__PURE__*/React.createElement("text", {
+    x: "537",
+    y: "182",
+    textAnchor: "middle",
+    fontSize: "10",
+    fill: C.gray500
+  }, "Transfer"), /*#__PURE__*/React.createElement("line", {
+    x1: "530",
+    y1: "192",
+    x2: "553",
+    y2: "192",
+    stroke: C.gray500,
+    strokeWidth: "1",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "553",
+    y1: "198",
+    x2: "530",
+    y2: "198",
+    stroke: C.gray500,
+    strokeWidth: "1",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "150",
+    y1: "220",
+    x2: "150",
+    y2: "275",
+    stroke: C.gray500,
+    strokeWidth: "1.5",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "410",
+    y1: "220",
+    x2: "410",
+    y2: "275",
+    stroke: C.gray500,
+    strokeWidth: "1.5",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: "670",
+    y1: "220",
+    x2: "670",
+    y2: "275",
+    stroke: C.gray500,
+    strokeWidth: "1.5",
+    markerEnd: "url(#arr)"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "20",
+    y: "260",
+    width: "780",
+    height: "140",
+    rx: "12",
+    fill: "none",
+    stroke: C.teal,
+    strokeWidth: "2",
+    strokeDasharray: "8,4"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "286",
+    textAnchor: "middle",
+    fontSize: "14",
+    fontWeight: "700",
+    fill: C.black
+  }, "Regional AI Workforce"), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "302",
+    textAnchor: "middle",
+    fontSize: "12",
+    fill: C.teal
+  }, "Truckee Meadows tech economy"), /*#__PURE__*/React.createElement("rect", {
+    x: "35",
+    y: "314",
+    width: "230",
+    height: "72",
+    rx: "10",
+    fill: "#FFF3D0",
+    stroke: "#E0CFA0",
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "150",
+    y: "332",
+    textAnchor: "middle",
+    fontSize: "13",
+    fontWeight: "700",
+    fill: C.black
+  }, "Entry-level careers"), /*#__PURE__*/React.createElement("text", {
+    x: "150",
+    y: "349",
+    textAnchor: "middle",
+    fontSize: "10",
+    fontWeight: "600",
+    fill: C.gray600
+  }, "AI-specific: AI ops, data tagging, tech assistant"), /*#__PURE__*/React.createElement("text", {
+    x: "150",
+    y: "365",
+    textAnchor: "middle",
+    fontSize: "10",
+    fontWeight: "600",
+    fill: C.gray600
+  }, "AI-skilled: any role with baseline AI competency"), /*#__PURE__*/React.createElement("rect", {
+    x: "290",
+    y: "314",
+    width: "240",
+    height: "72",
+    rx: "10",
+    fill: `${C.green}20`,
+    stroke: C.green,
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "332",
+    textAnchor: "middle",
+    fontSize: "13",
+    fontWeight: "700",
+    fill: C.black
+  }, "Intermediate careers"), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "349",
+    textAnchor: "middle",
+    fontSize: "10",
+    fontWeight: "600",
+    fill: C.gray600
+  }, "AI-specific: ML technician, data analyst, AI specialist"), /*#__PURE__*/React.createElement("text", {
+    x: "410",
+    y: "365",
+    textAnchor: "middle",
+    fontSize: "10",
+    fontWeight: "600",
+    fill: C.gray600
+  }, "AI-skilled: professional roles using AI daily"), /*#__PURE__*/React.createElement("rect", {
+    x: "555",
+    y: "314",
+    width: "230",
+    height: "72",
+    rx: "10",
+    fill: "#E8DCF0",
+    stroke: "#C8B8D8",
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "670",
+    y: "332",
+    textAnchor: "middle",
+    fontSize: "13",
+    fontWeight: "700",
+    fill: C.black
+  }, "Advanced careers"), /*#__PURE__*/React.createElement("text", {
+    x: "670",
+    y: "349",
+    textAnchor: "middle",
+    fontSize: "10",
+    fontWeight: "600",
+    fill: C.gray600
+  }, "AI-specific: ML engineer, data scientist, AI architect"), /*#__PURE__*/React.createElement("text", {
+    x: "670",
+    y: "365",
+    textAnchor: "middle",
+    fontSize: "10",
+    fontWeight: "600",
+    fill: C.gray600
+  }, "AI-skilled: leadership roles driving AI strategy"), /*#__PURE__*/React.createElement("path", {
+    d: "M 790,350 C 810,350 815,200 815,38 L 545,38",
+    fill: "none",
+    stroke: C.teal,
+    strokeWidth: "2",
+    strokeDasharray: "6,3",
+    markerEnd: "url(#arrT)"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "832",
+    y: "220",
+    fontSize: "11",
+    fill: C.teal,
+    fontWeight: "600",
+    transform: "rotate(-90,832,220)",
+    textAnchor: "middle"
+  }, "Workforce feedback informs"), /*#__PURE__*/React.createElement("text", {
+    x: "845",
+    y: "220",
+    fontSize: "11",
+    fill: C.teal,
+    fontWeight: "600",
+    transform: "rotate(-90,845,220)",
+    textAnchor: "middle"
+  }, "K-12 and higher ed priorities"), /*#__PURE__*/React.createElement("rect", {
+    x: "190",
+    y: "410",
+    width: "440",
+    height: "40",
+    rx: "8",
+    fill: C.gray50,
+    stroke: C.gray200,
+    strokeWidth: "1"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "215",
+    y: "425",
+    width: "12",
+    height: "12",
+    rx: "2",
+    fill: "#FFF3D0",
+    stroke: "#E0CFA0"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "233",
+    y: "435",
+    fontSize: "11",
+    fill: C.gray600
+  }, "Direct-to-workforce"), /*#__PURE__*/React.createElement("rect", {
+    x: "355",
+    y: "425",
+    width: "12",
+    height: "12",
+    rx: "2",
+    fill: `${C.green}20`,
+    stroke: C.green
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "373",
+    y: "435",
+    fontSize: "11",
+    fill: C.gray600
+  }, "TMCC pathway"), /*#__PURE__*/React.createElement("rect", {
+    x: "475",
+    y: "425",
+    width: "12",
+    height: "12",
+    rx: "2",
+    fill: "#E8DCF0",
+    stroke: "#C8B8D8"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "493",
+    y: "435",
+    fontSize: "11",
+    fill: C.gray600
+  }, "NSHE universities"));
+}
+
+// ─── VENN ───
+function VennDiagram({
+  onItemClick,
+  activeItem
+}) {
+  const bp = {
+    students: [{
+      x: 120,
+      y: 150
+    }, {
+      x: 120,
+      y: 185
+    }, {
+      x: 120,
+      y: 220
+    }],
+    faculty: [{
+      x: 520,
+      y: 150
+    }, {
+      x: 520,
+      y: 185
+    }, {
+      x: 520,
+      y: 220
+    }],
+    admin: [{
+      x: 320,
+      y: 480
+    }, {
+      x: 320,
+      y: 515
+    }, {
+      x: 320,
+      y: 550
+    }],
+    "students-faculty": [{
+      x: 320,
+      y: 120
+    }, {
+      x: 320,
+      y: 155
+    }],
+    "faculty-admin": [{
+      x: 440,
+      y: 330
+    }, {
+      x: 440,
+      y: 365
+    }],
+    "students-admin": [{
+      x: 200,
+      y: 330
+    }, {
+      x: 200,
+      y: 365
+    }],
+    all: [{
+      x: 320,
+      y: 265
+    }, {
+      x: 320,
+      y: 298
+    }, {
+      x: 320,
+      y: 331
+    }]
+  };
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 640 645",
+    style: {
+      width: "100%",
+      maxWidth: 720,
+      display: "block",
+      margin: "0 auto"
+    }
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: 220,
+    cy: 230,
+    r: 190,
+    fill: `${C.green}12`,
+    stroke: C.green,
+    strokeWidth: 2
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: 420,
+    cy: 230,
+    r: 190,
+    fill: `${C.teal}12`,
+    stroke: C.teal,
+    strokeWidth: 2
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: 320,
+    cy: 395,
+    r: 190,
+    fill: `${C.purple}12`,
+    stroke: C.purple,
+    strokeWidth: 2
+  }), /*#__PURE__*/React.createElement("text", {
+    x: 65,
+    y: 30,
+    textAnchor: "middle",
+    fontSize: "17",
+    fontWeight: "700",
+    fill: C.green
+  }, "Students"), /*#__PURE__*/React.createElement("text", {
+    x: 575,
+    y: 30,
+    textAnchor: "middle",
+    fontSize: "17",
+    fontWeight: "700",
+    fill: C.teal
+  }, "Faculty"), /*#__PURE__*/React.createElement("text", {
+    x: 320,
+    y: 625,
+    textAnchor: "middle",
+    fontSize: "17",
+    fontWeight: "700",
+    fill: C.purple
+  }, "Admin & Staff"), Object.entries(bp).map(([zone, positions]) => {
+    const items = VI.filter(i => i.zone === zone);
+    return items.map((item, idx) => {
+      if (!positions[idx]) return null;
+      const pos = positions[idx],
+        isA = activeItem === item.id,
+        color = ZC[zone];
+      const padW = Math.max(item.label.length * 7 + 24, 60);
+      return /*#__PURE__*/React.createElement("g", {
+        key: item.id,
+        style: {
+          cursor: "pointer"
+        },
+        onClick: () => onItemClick(item.id)
+      }, /*#__PURE__*/React.createElement("rect", {
+        x: pos.x - padW / 2,
+        y: pos.y - 14,
+        width: padW,
+        height: 28,
+        rx: 14,
+        fill: isA ? color : C.white,
+        stroke: color,
+        strokeWidth: isA ? 2.5 : 1.5,
+        opacity: isA ? 1 : 0.92
+      }), /*#__PURE__*/React.createElement("text", {
+        x: pos.x,
+        y: pos.y + 5,
+        textAnchor: "middle",
+        fontSize: "13",
+        fontWeight: isA ? "700" : "500",
+        fill: isA ? C.white : color,
+        style: {
+          pointerEvents: "none"
+        }
+      }, item.label));
+    });
+  }));
+}
+function VennPopup({
+  item,
+  onClose
+}) {
+  if (!item) return null;
+  const color = ZC[item.zone];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16,
+      padding: 24,
+      background: C.white,
+      border: `2px solid ${color}`,
+      borderRadius: 12,
+      position: "relative"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: onClose,
+    style: {
+      position: "absolute",
+      top: 12,
+      right: 16,
+      background: "none",
+      border: "none",
+      fontSize: 22,
+      color: C.gray500,
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, "x"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 10,
+      height: 10,
+      borderRadius: "50%",
+      background: color
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      fontWeight: 600,
+      color,
+      textTransform: "uppercase",
+      letterSpacing: 0.5
+    }
+  }, ZL[item.zone])), /*#__PURE__*/React.createElement("h4", {
+    style: {
+      margin: "0 0 10px",
+      fontSize: 20,
+      fontWeight: 700,
+      color: C.black
+    }
+  }, item.detail), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 16px",
+      fontSize: 16,
+      color: C.gray700,
+      lineHeight: 1.6
+    }
+  }, item.full), item.ex && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "14px 18px",
+      background: C.gray50,
+      borderRadius: 8,
+      border: `1px solid ${C.gray200}`
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: C.gray600,
+      textTransform: "uppercase"
+    }
+  }, "TMCC Example"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "6px 0 0",
+      fontSize: 15,
+      color: C.gray700,
+      lineHeight: 1.5
+    }
+  }, item.ex)));
+}
+
+// ─── TRIANGLE ───
+function Triangle({
+  onLayerClick,
+  activeLayer
+}) {
+  const xAt = y => {
+    const t = (580 - y) / (580 - 10);
+    return {
+      l: 40 + t * 290,
+      r: 620 - t * 290
+    };
+  };
+  const ym = 385,
+    yt = 220,
+    mm = xAt(ym),
+    mt = xAt(yt);
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 660 610",
+    style: {
+      width: "100%",
+      maxWidth: 720,
+      display: "block",
+      margin: "0 auto"
+    }
+  }, /*#__PURE__*/React.createElement("polygon", {
+    points: `40,580 620,580 ${mm.r},${ym} ${mm.l},${ym}`,
+    fill: activeLayer === "lit" ? C.red : `${C.red}18`,
+    stroke: C.red,
+    strokeWidth: 2,
+    style: {
+      cursor: "pointer",
+      transition: "fill 0.3s"
+    },
+    onClick: () => onLayerClick("lit")
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "460",
+    textAnchor: "middle",
+    fontSize: "18",
+    fontWeight: "700",
+    fill: activeLayer === "lit" ? C.white : C.black,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "AI Literacy & Tools"), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "488",
+    textAnchor: "middle",
+    fontSize: "14",
+    fill: activeLayer === "lit" ? "#ffffffcc" : C.gray500,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Trainings, AI Summit, public AI tools"), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "512",
+    textAnchor: "middle",
+    fontSize: "14",
+    fill: activeLayer === "lit" ? "#ffffffcc" : C.gray500,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Broadest adoption across campus"), /*#__PURE__*/React.createElement("polygon", {
+    points: `${mm.l},${ym} ${mm.r},${ym} ${mt.r},${yt} ${mt.l},${yt}`,
+    fill: activeLayer === "inf" ? C.teal : `${C.teal}18`,
+    stroke: C.teal,
+    strokeWidth: 2,
+    style: {
+      cursor: "pointer",
+      transition: "fill 0.3s"
+    },
+    onClick: () => onLayerClick("inf")
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "285",
+    textAnchor: "middle",
+    fontSize: "17",
+    fontWeight: "700",
+    fill: activeLayer === "inf" ? C.white : C.black,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Campus AI Infrastructure"), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "311",
+    textAnchor: "middle",
+    fontSize: "14",
+    fill: activeLayer === "inf" ? "#ffffffcc" : C.gray500,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Internal server, RAG, data privacy"), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "335",
+    textAnchor: "middle",
+    fontSize: "14",
+    fill: activeLayer === "inf" ? "#ffffffcc" : C.gray500,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Secure, sustainable on-premises AI"), /*#__PURE__*/React.createElement("polygon", {
+    points: `${mt.l},${yt} ${mt.r},${yt} 330,20`,
+    fill: activeLayer === "auto" ? C.purple : `${C.purple}18`,
+    stroke: C.purple,
+    strokeWidth: 2,
+    style: {
+      cursor: "pointer",
+      transition: "fill 0.3s"
+    },
+    onClick: () => onLayerClick("auto")
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "105",
+    textAnchor: "middle",
+    fontSize: "16",
+    fontWeight: "700",
+    fill: activeLayer === "auto" ? C.white : C.black,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Applied"), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "125",
+    textAnchor: "middle",
+    fontSize: "16",
+    fontWeight: "700",
+    fill: activeLayer === "auto" ? C.white : C.black,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Automation"), /*#__PURE__*/React.createElement("text", {
+    x: "330",
+    y: "153",
+    textAnchor: "middle",
+    fontSize: "13",
+    fill: activeLayer === "auto" ? "#ffffffcc" : C.gray500,
+    style: {
+      pointerEvents: "none"
+    }
+  }, "Targeted projects"));
+}
+function LayerDetail({
+  layer
+}) {
+  const d = {
+    lit: {
+      title: "AI Literacy & Tools",
+      color: C.red,
+      desc: "Building campus-wide responsible AI use.",
+      items: ["AI Summit", "Leadership Training", "ITC Virtual Summits", "Department Workshops (March 2026)", "AI Guidelines (published on TMCC website)", "Public AI tool training (ChatGPT, Claude, Gemini, Perplexity)", "Academic AI tool training (Boodle Box, Canvas AI, TurnItIn, Grammarly)"]
+    },
+    inf: {
+      title: "Campus AI Infrastructure",
+      color: C.teal,
+      desc: "Secure, sustainable, institution-controlled AI.",
+      items: ["Data privacy architecture", "Paid tool access (ChatGPT, Claude licenses)", "Internal server: Llama 3.1 (8B) for simpler tasks", "Internal server: Mistral (24B) for complex analysis", "RAG capabilities for document-based Q&A", "Sustainability: uses existing server room cooling, no additional infrastructure", "IT-led training for faculty and staff"]
+    },
+    auto: {
+      title: "Applied Automation",
+      color: C.purple,
+      desc: "Targeted AI projects addressing institutional needs.",
+      items: ["30+ projects identified and scored", "Prioritization matrix (data readiness, ROI, alignment, feasibility, complexity)", "In progress: Endowment Reporting & Budget Reconciliation automation", "Completed: Student Services Annual Reporting automation", "Completed: IR Weekly Enrollment Dashboard automation"]
+    }
+  }[layer];
+  if (!d) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      padding: 24,
+      background: `${d.color}08`,
+      border: `1px solid ${d.color}30`,
+      borderRadius: 12
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: "0 0 4px",
+      fontSize: 20,
+      color: d.color,
+      fontWeight: 700
+    }
+  }, d.title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 16px",
+      fontSize: 15,
+      color: C.gray600,
+      fontStyle: "italic"
+    }
+  }, d.desc), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 10
+    }
+  }, d.items.map((item, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 7,
+      height: 7,
+      borderRadius: "50%",
+      background: d.color,
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      color: C.gray700
+    }
+  }, item)))));
+}
+function CopyBtn({
+  text
+}) {
+  const [c, setC] = useState(false);
+  const go = e => {
+    e.stopPropagation();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        setC(true);
+        setTimeout(() => setC(false), 2000);
+      }).catch(() => fb(text));
+    } else fb(text);
+  };
+  const fb = t => {
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    ta.style.cssText = "position:fixed;left:-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      setC(true);
+      setTimeout(() => setC(false), 2000);
+    } catch (e) {}
+    document.body.removeChild(ta);
+  };
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: go,
+    style: {
+      padding: "4px 10px",
+      borderRadius: 4,
+      border: `1px solid ${C.gray300}`,
+      background: c ? C.green : C.white,
+      color: c ? C.white : C.gray500,
+      fontSize: 12,
+      fontWeight: 600,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      transition: "all 0.2s",
+      flexShrink: 0
+    }
+  }, c ? "\u2713 Copied" : "Copy");
+}
+
+// ─── MAIN ───
+function App() {
+  const [tab, setTab] = useState("partnership");
+  const [aL, setAL] = useState(null);
+  const [aV, setAV] = useState(null);
+  const [df, setDf] = useState([]);
+  const [expUC, setExpUC] = useState(null);
+  const [resView, setResView] = useState("usecases");
+  const tabs = [{
+    key: "partnership",
+    label: "Partnership"
+  }, {
+    key: "strategy",
+    label: "Strategy"
+  }, {
+    key: "pathway",
+    label: "Pathway"
+  }, {
+    key: "audience",
+    label: "Audience"
+  }, {
+    key: "discussion",
+    label: "Discussion"
+  }, {
+    key: "resources",
+    label: "Resources"
+  }];
+  const ucDepts = [...new Set(UCS.map(u => u.dept))].sort();
+  const fUCs = df.length === 0 ? UCS : UCS.filter(u => df.some(f => u.dept.includes(f)));
+  const selVI = VI.find(i => i.id === aV);
+  const togD = d => {
+    setDf(p => p.includes(d) ? p.filter(x => x !== d) : [...p, d]);
+    setExpUC(null);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Open Sans','Segoe UI',sans-serif",
+      background: C.white,
+      minHeight: "100vh",
+      color: C.black,
+      fontSize: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.white,
+      borderBottom: `3px solid ${C.green}`,
+      padding: "20px 24px 0"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 960,
+      margin: "0 auto"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 44,
+      height: 44,
+      background: C.green,
+      borderRadius: 8,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    width: "24",
+    height: "24",
+    fill: "none",
+    stroke: C.white,
+    strokeWidth: "2"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement("h1", {
+    style: {
+      margin: 0,
+      fontSize: 22,
+      fontWeight: 700,
+      color: C.black
+    }
+  }, "TMCC + WCSD AI Partnership")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "2px 0 0",
+      fontSize: 14,
+      color: C.gray500
+    }
+  }, "April 2026")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 0,
+      marginTop: 16
+    }
+  }, tabs.map(t => /*#__PURE__*/React.createElement("button", {
+    key: t.key,
+    onClick: () => setTab(t.key),
+    style: {
+      padding: "12px 16px",
+      background: "none",
+      border: "none",
+      borderBottom: tab === t.key ? `3px solid ${C.green}` : "3px solid transparent",
+      color: tab === t.key ? C.green : C.gray500,
+      fontWeight: tab === t.key ? 700 : 500,
+      fontSize: 15,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      marginBottom: -2,
+      transition: "all 0.2s",
+      whiteSpace: "nowrap"
+    }
+  }, t.label))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 960,
+      margin: "0 auto",
+      padding: "32px 24px 60px"
+    }
+  }, tab === "partnership" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 26,
+      fontWeight: 700,
+      color: C.black,
+      margin: "0 0 16px"
+    }
+  }, "Aligning on AI Workforce Readiness"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 24,
+      background: `${C.teal}06`,
+      borderRadius: 12,
+      border: `1px solid ${C.teal}20`,
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: "0 0 8px",
+      fontSize: 18,
+      fontWeight: 700,
+      color: C.teal
+    }
+  }, "Our Partnership"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 10px",
+      fontSize: 16,
+      lineHeight: 1.7,
+      color: C.gray700
+    }
+  }, "TMCC and the Washoe County School District share a commitment to identifying mutual priorities in curriculum development, training, and responsible AI use. Both organizations are documenting challenges and gathering positive use cases to move forward collaboratively."), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 16,
+      lineHeight: 1.7,
+      color: C.gray700
+    }
+  }, "TMCC is developing AI microcredentials and establishing a formal working group, with an open invitation for WCSD members to participate.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "16px 24px",
+      background: `${C.orange}10`,
+      borderRadius: 10,
+      border: `1px solid ${C.orange}30`,
+      marginBottom: 28
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      fontWeight: 700,
+      color: C.orange
+    }
+  }, "Focus of this meeting: "), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      color: C.gray700
+    }
+  }, "Alignment. Students move from K-12 into careers or higher education. AI skills need to thread through that entire pipeline. Let's align on what that looks like and leave with action items.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.gray50,
+      borderRadius: 14,
+      padding: 28,
+      border: `1px solid ${C.gray200}`,
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: "0 0 4px",
+      fontSize: 20,
+      fontWeight: 700,
+      color: C.black
+    }
+  }, "Quarterly Alignment Meeting"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 16px",
+      fontSize: 16,
+      color: C.gray600
+    }
+  }, "April 8, 2026 \xB7 2:00 - 3:00 PM"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      border: `1px solid ${C.gray200}`,
+      borderRadius: 10,
+      overflow: "hidden"
+    }
+  }, [{
+    time: "2:00",
+    dur: "5 min",
+    title: "Welcome & Framing",
+    detail: "Why we're here: aligning on AI workforce readiness"
+  }, {
+    time: "2:05",
+    dur: "15 min",
+    title: "Discussion 1: Respective Strategies",
+    detail: "Each side shares what's working, what's challenging, and current priorities"
+  }, {
+    time: "2:20",
+    dur: "15 min",
+    title: "Discussion 2: From Classroom to Career",
+    detail: "The workforce pipeline, Mississippi model, and how we align K-16"
+  }, {
+    time: "2:35",
+    dur: "15 min",
+    title: "Discussion 3: Next Steps",
+    detail: "What we commit to, who owns what, and what we deliver by July"
+  }, {
+    time: "2:50",
+    dur: "10 min",
+    title: "Wrap-Up & Action Items",
+    detail: "Confirm commitments, assign owners, set July agenda priorities"
+  }].map((item, i, arr) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      borderBottom: i < arr.length - 1 ? `1px solid ${C.gray200}` : "none"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 90,
+      padding: "12px 14px",
+      background: C.white,
+      borderRight: `1px solid ${C.gray200}`,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 15,
+      fontWeight: 700,
+      color: C.green
+    }
+  }, item.time), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: C.gray500
+    }
+  }, item.dur)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      padding: "12px 16px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 16,
+      fontWeight: 600,
+      color: C.black
+    }
+  }, item.title), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: C.gray600,
+      marginTop: 2
+    }
+  }, item.detail)))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "14px 20px",
+      background: `${C.wcsdBlue}10`,
+      borderRadius: 10,
+      border: `1px solid ${C.wcsdBlue}30`
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      fontWeight: 600,
+      color: C.wcsdBlue
+    }
+  }, "Upcoming meetings: "), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      color: C.gray700
+    }
+  }, "July 16, 2026 \xB7 October 28, 2026"))), tab === "strategy" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 24,
+      fontWeight: 700,
+      color: C.black,
+      margin: "0 0 8px"
+    }
+  }, "TMCC AI Implementation Framework"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 12,
+      marginBottom: 20,
+      flexWrap: "wrap"
+    }
+  }, [{
+    n: "3",
+    l: "Strategy Tiers",
+    icon: null
+  }, {
+    n: "16+",
+    l: "AI Tools",
+    icon: null
+  }, {
+    n: "30+",
+    l: "Use Cases",
+    icon: null
+  }, {
+    n: "\u2713",
+    l: "Secure AI Access",
+    icon: true
+  }, {
+    n: "4",
+    l: "Projects Underway",
+    icon: null
+  }].map((s, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      textAlign: "center",
+      padding: "14px 20px",
+      background: C.white,
+      borderRadius: 10,
+      border: `2px solid ${C.gray200}`,
+      flex: "1 1 0",
+      minWidth: 100
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: s.icon ? 32 : 26,
+      fontWeight: 700,
+      color: C.green
+    }
+  }, s.n), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      color: C.gray600
+    }
+  }, s.l)))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 15,
+      color: C.gray600,
+      margin: "0 0 8px",
+      fontStyle: "italic",
+      textAlign: "center"
+    }
+  }, "Click any layer to explore"), /*#__PURE__*/React.createElement(Triangle, {
+    onLayerClick: l => setAL(aL === l ? null : l),
+    activeLayer: aL
+  }), /*#__PURE__*/React.createElement(LayerDetail, {
+    layer: aL
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 32,
+      padding: 24,
+      background: `${C.orange}08`,
+      borderRadius: 12,
+      border: `1px solid ${C.orange}25`
+    }
+  }, /*#__PURE__*/React.createElement("h4", {
+    style: {
+      margin: "0 0 16px",
+      fontSize: 17,
+      fontWeight: 700,
+      color: C.orange
+    }
+  }, "Shared Challenges"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 14
+    }
+  }, CHALLENGES.map((ch, i) => /*#__PURE__*/React.createElement("div", {
+    key: i
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      alignItems: "center",
+      marginBottom: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 7,
+      height: 7,
+      borderRadius: "50%",
+      background: C.orange,
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      fontWeight: 600,
+      color: C.black
+    }
+  }, ch.title)), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 0 15px",
+      fontSize: 15,
+      color: C.gray600,
+      lineHeight: 1.5
+    }
+  }, ch.detail)))))), tab === "pathway" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 24,
+      fontWeight: 700,
+      color: C.black,
+      margin: "0 0 8px"
+    }
+  }, "From Classroom to Career: AI Readiness"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 16,
+      color: C.gray600,
+      margin: "0 0 24px",
+      lineHeight: 1.6
+    }
+  }, "Students move from K-12 through higher education into careers. AI skills must thread through the entire pipeline, with workforce needs feeding back to inform what we teach."), /*#__PURE__*/React.createElement(PipelineDiagram, null), /*#__PURE__*/React.createElement("div", {
+    style: {
+      margin: "36px 0 28px",
+      borderTop: `2px solid ${C.gray200}`,
+      paddingTop: 28
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 8,
+      height: 28,
+      background: C.teal,
+      borderRadius: 4
+    }
+  }), /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: 0,
+      fontSize: 22,
+      fontWeight: 700,
+      color: C.black
+    }
+  }, "Case Study: Mississippi (MAIN)")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 20,
+      background: C.gray50,
+      borderRadius: 10,
+      border: `1px solid ${C.gray200}`
+    }
+  }, /*#__PURE__*/React.createElement("h4", {
+    style: {
+      margin: "0 0 8px",
+      fontSize: 16,
+      fontWeight: 700,
+      color: C.teal
+    }
+  }, "What It Is"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 15,
+      color: C.gray700,
+      lineHeight: 1.6
+    }
+  }, "The Mississippi Artificial Intelligence Network (MAIN) is the nation's first statewide AI initiative. It spans all 15 community colleges, public universities, K-12 education, state government, and industry. Over 20,000 hours of free AI education delivered. 3,000+ K-12 educators trained. $37M+ invested statewide.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 20,
+      background: C.gray50,
+      borderRadius: 10,
+      border: `1px solid ${C.gray200}`
+    }
+  }, /*#__PURE__*/React.createElement("h4", {
+    style: {
+      margin: "0 0 8px",
+      fontSize: 16,
+      fontWeight: 700,
+      color: C.teal
+    }
+  }, "What Makes It Work"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 15,
+      color: C.gray700,
+      lineHeight: 1.6
+    }
+  }, "One coordinated model replaces fragmented, duplicative efforts. Shared standards and curriculum alignment across institutions with local autonomy in delivery. Free, flexible formats maximize participation. A community college (MGCCC) anchors the initiative, partnering with Intel, AWS, NVIDIA, and Dell.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 20,
+      background: `${C.teal}08`,
+      borderRadius: 10,
+      border: `1px solid ${C.teal}25`
+    }
+  }, /*#__PURE__*/React.createElement("h4", {
+    style: {
+      margin: "0 0 8px",
+      fontSize: 16,
+      fontWeight: 700,
+      color: C.teal
+    }
+  }, "What This Means for Us"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 15,
+      color: C.gray700,
+      lineHeight: 1.6
+    }
+  }, "Nevada doesn't have a coordinated AI education strategy yet. TMCC and WCSD can build the regional model: shared professional development, aligned curriculum, coordinated use case sharing, and a joint voice when engaging industry. This partnership could become the foundation for a statewide approach through NSHE."))))), tab === "audience" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 24,
+      fontWeight: 700,
+      color: C.black,
+      margin: "0 0 8px"
+    }
+  }, "Who Needs What from AI"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 16,
+      color: C.gray600,
+      margin: "0 0 20px"
+    }
+  }, "Click any bubble for details and examples."), /*#__PURE__*/React.createElement(VennDiagram, {
+    onItemClick: id => setAV(aV === id ? null : id),
+    activeItem: aV
+  }), /*#__PURE__*/React.createElement(VennPopup, {
+    item: selVI,
+    onClose: () => setAV(null)
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 12,
+      justifyContent: "center"
+    }
+  }, Object.entries(ZL).map(([z, l]) => /*#__PURE__*/React.createElement("div", {
+    key: z,
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 10,
+      height: 10,
+      borderRadius: "50%",
+      background: ZC[z]
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      color: C.gray600
+    }
+  }, l))))), tab === "discussion" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 24,
+      fontWeight: 700,
+      color: C.black,
+      margin: "0 0 8px"
+    }
+  }, "Discussion Guide"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 16,
+      color: C.gray600,
+      margin: "0 0 24px"
+    }
+  }, "Three facilitated conversations aligned with today's agenda."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 28,
+      background: `${C.teal}06`,
+      borderRadius: 14,
+      border: `1px solid ${C.teal}20`,
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: 0,
+      fontSize: 19,
+      fontWeight: 700,
+      color: C.teal
+    }
+  }, "Discussion 1: Respective Strategies")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 14px",
+      fontSize: 15,
+      color: C.gray600,
+      fontStyle: "italic"
+    }
+  }, "Understanding where each institution stands before aligning on shared goals."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, ["What AI initiatives are currently underway at WCSD?", "What policies or guidelines have you created, and how are they working?", "What's been your biggest success with AI so far? Biggest challenge?", "Where are your students, faculty, and staff on the AI adoption curve?", "What training or professional development has been most effective?"].map((q, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.teal,
+      fontWeight: 600,
+      flexShrink: 0
+    }
+  }, "\u25B8"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      color: C.gray700
+    }
+  }, q))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 28,
+      background: `${C.orange}06`,
+      borderRadius: 14,
+      border: `1px solid ${C.orange}20`,
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: 0,
+      fontSize: 19,
+      fontWeight: 700,
+      color: C.orange
+    }
+  }, "Discussion 2: From Classroom to Career")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 14px",
+      fontSize: 15,
+      color: C.gray600,
+      fontStyle: "italic"
+    }
+  }, "Defining the shared vision for AI readiness across the K-16 pipeline."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, ["What AI skills should a high school graduate have when they arrive at TMCC?", "How do we get input from local industry on what they actually need from graduates?", "What does a shared professional development model look like between K-12 and higher ed?", "Could Mississippi's MAIN model work here? What would a Nevada version look like?", "Could we pilot something together before the fall semester?"].map((q, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.orange,
+      fontWeight: 600,
+      flexShrink: 0
+    }
+  }, "\u25B8"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      color: C.gray700
+    }
+  }, q))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 28,
+      background: `${C.purple}06`,
+      borderRadius: 14,
+      border: `1px solid ${C.purple}20`
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      margin: 0,
+      fontSize: 19,
+      fontWeight: 700,
+      color: C.purple
+    }
+  }, "Discussion 3: Next Steps")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: "0 0 14px",
+      fontSize: 15,
+      color: C.gray600,
+      fontStyle: "italic"
+    }
+  }, "Leaving with specific commitments and ownership for the next quarter."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, ["Should we plan a joint industry pulse meeting to understand workforce demand? If so, who would like to join?", "What's the timeline for curriculum alignment conversations?", "What's one concrete thing each side will deliver before the July meeting?", "How do we share use cases and resources between institutions going forward?"].map((q, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.purple,
+      fontWeight: 600,
+      flexShrink: 0
+    }
+  }, "\u25B8"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      color: C.gray700
+    }
+  }, q)))))), tab === "resources" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 24,
+      fontWeight: 700,
+      color: C.black,
+      margin: "0 0 16px"
+    }
+  }, "Resources"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 0,
+      marginBottom: 24,
+      borderRadius: 10,
+      overflow: "hidden",
+      border: `2px solid ${C.green}`,
+      width: "fit-content"
+    }
+  }, [{
+    k: "usecases",
+    l: "Use Cases"
+  }, {
+    k: "tools",
+    l: "AI Tools"
+  }].map(v => /*#__PURE__*/React.createElement("button", {
+    key: v.k,
+    onClick: () => setResView(v.k),
+    style: {
+      padding: "10px 24px",
+      background: resView === v.k ? C.green : C.white,
+      color: resView === v.k ? C.white : C.green,
+      border: "none",
+      fontWeight: 600,
+      fontSize: 15,
+      cursor: "pointer",
+      fontFamily: "inherit",
+      transition: "all 0.15s"
+    }
+  }, v.l))), resView === "usecases" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 16,
+      color: C.gray600,
+      margin: "0 0 16px"
+    }
+  }, "Practical AI applications. Each includes problem, solution, impact, risks, and a sample prompt."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 16,
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 8,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      fontWeight: 600,
+      color: C.gray600
+    }
+  }, "Filter:"), ucDepts.map(dept => /*#__PURE__*/React.createElement("label", {
+    key: dept,
+    style: {
+      display: "inline-flex",
+      padding: "6px 12px",
+      borderRadius: 20,
+      border: `1.5px solid ${df.includes(dept) ? C.green : C.gray200}`,
+      background: df.includes(dept) ? C.greenLight : C.white,
+      cursor: "pointer",
+      fontSize: 14,
+      color: df.includes(dept) ? C.black : C.gray600,
+      userSelect: "none"
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: df.includes(dept),
+    onChange: () => togD(dept),
+    style: {
+      display: "none"
+    }
+  }), dept)), df.length > 0 && /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      setDf([]);
+      setExpUC(null);
+    },
+    style: {
+      padding: "6px 12px",
+      borderRadius: 20,
+      border: `1px solid ${C.gray300}`,
+      background: C.white,
+      color: C.gray500,
+      fontSize: 13,
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, "Clear")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      border: `1px solid ${C.gray200}`,
+      borderRadius: 12,
+      overflow: "hidden"
+    }
+  }, fUCs.map((uc, idx) => /*#__PURE__*/React.createElement("div", {
+    key: uc.id
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: () => setExpUC(expUC === uc.id ? null : uc.id),
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      padding: "14px 20px",
+      background: uc.featured ? `${C.teal}06` : expUC === uc.id ? C.gray50 : C.white,
+      cursor: "pointer",
+      borderBottom: idx < fUCs.length - 1 || expUC === uc.id ? `1px solid ${C.gray200}` : "none",
+      borderLeft: uc.featured ? `4px solid ${C.teal}` : "4px solid transparent"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 16,
+      fontWeight: 600,
+      color: C.black
+    }
+  }, uc.name), uc.featured && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      color: C.white,
+      background: C.teal,
+      padding: "2px 8px",
+      borderRadius: 10
+    }
+  }, "FEATURED")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "center",
+      flexWrap: "wrap",
+      marginTop: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      color: C.gray500
+    }
+  }, uc.dept), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: C.teal,
+      background: `${C.teal}12`,
+      padding: "2px 8px",
+      borderRadius: 10
+    }
+  }, uc.tools))), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 20,
+      color: C.gray500,
+      transform: expUC === uc.id ? "rotate(180deg)" : "rotate(0)",
+      transition: "transform 0.2s",
+      flexShrink: 0
+    }
+  }, "\u25BE")), expUC === uc.id && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "20px 24px",
+      background: C.gray50,
+      borderBottom: idx < fUCs.length - 1 ? `1px solid ${C.gray200}` : "none"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: C.gray500,
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "Area/Owner:"), " ", uc.owner), [{
+    label: "Problem / Challenge",
+    color: C.red,
+    text: uc.problem
+  }, {
+    label: "Solution",
+    color: C.teal,
+    text: uc.solution
+  }, {
+    label: "Impact / Value",
+    color: C.orange,
+    text: uc.impact
+  }, {
+    label: "Risks & Considerations",
+    color: C.purple,
+    text: uc.risks
+  }].map((s, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: s.color,
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+      marginBottom: 4
+    }
+  }, s.label), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 16,
+      color: C.gray700,
+      lineHeight: 1.6
+    }
+  }, s.text))), uc.prompt !== "N/A" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: C.gray600,
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+      marginBottom: 6
+    }
+  }, "Sample Prompt"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      padding: "12px 16px",
+      background: C.white,
+      borderRadius: 8,
+      border: `1px solid ${C.gray200}`,
+      fontStyle: "italic",
+      fontSize: 15,
+      color: C.gray700,
+      lineHeight: 1.5
+    }
+  }, uc.prompt), /*#__PURE__*/React.createElement(CopyBtn, {
+    text: uc.prompt
+  })))))))), resView === "tools" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 16,
+      color: C.gray600,
+      margin: "0 0 20px"
+    }
+  }, "Click any tool name to visit its website."), ["Public", "Academic", "Internal"].map(cat => {
+    const ct = TOOLS.filter(t => t.cat === cat);
+    const cL = {
+      Public: "Publicly Available",
+      Academic: "Academic & Writing Tools",
+      Internal: "Internal Infrastructure"
+    };
+    const cC = {
+      Public: C.teal,
+      Academic: C.orange,
+      Internal: C.purple
+    };
+    return /*#__PURE__*/React.createElement("div", {
+      key: cat,
+      style: {
+        marginBottom: 28
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        marginBottom: 10
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 12,
+        height: 12,
+        borderRadius: "50%",
+        background: cC[cat]
+      }
+    }), /*#__PURE__*/React.createElement("h3", {
+      style: {
+        margin: 0,
+        fontSize: 18,
+        fontWeight: 700,
+        color: C.black
+      }
+    }, cL[cat])), /*#__PURE__*/React.createElement("div", {
+      style: {
+        border: `1px solid ${C.gray200}`,
+        borderRadius: 12,
+        overflow: "hidden"
+      }
+    }, ct.map((tool, idx) => /*#__PURE__*/React.createElement("div", {
+      key: tool.name,
+      style: {
+        display: "flex",
+        gap: 14,
+        alignItems: "flex-start",
+        padding: "14px 18px",
+        borderBottom: idx < ct.length - 1 ? `1px solid ${C.gray200}` : "none"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 4,
+        minHeight: 36,
+        background: cC[cat],
+        borderRadius: 2,
+        flexShrink: 0,
+        marginTop: 2
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, tool.url ? /*#__PURE__*/React.createElement("a", {
+      href: tool.url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      style: {
+        fontSize: 16,
+        fontWeight: 600,
+        color: C.black,
+        textDecoration: "none",
+        borderBottom: `1px dotted ${C.gray300}`
+      }
+    }, tool.name, " ", "\u2197") : /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 16,
+        fontWeight: 600,
+        color: C.black
+      }
+    }, tool.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 15,
+        color: C.gray700,
+        marginTop: 3,
+        lineHeight: 1.5
+      }
+    }, tool.desc))))));
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "14px 20px",
+      background: `${C.yellow}18`,
+      borderRadius: 10,
+      border: `1px solid ${C.yellow}40`
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      fontWeight: 600,
+      color: C.black
+    }
+  }, "Note: "), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      color: C.gray700
+    }
+  }, "Canvas AI paid license July 2026. Boodle Box under evaluation. TMCC continuously assesses new tools."))))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
